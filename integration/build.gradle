@@ -1,0 +1,65 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.5.8-SNAPSHOT'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+description = 'Integration Tests for Spring Boot'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(24)
+	}
+}
+
+repositories {
+	mavenCentral()
+	maven { url = 'https://repo.spring.io/snapshot' }
+}
+
+dependencies {
+	// Access main application classes
+	implementation project(':')
+
+	// Spring Boot for testing
+	implementation 'org.springframework.boot:spring-boot-starter'
+	implementation 'org.springframework.boot:spring-boot-starter-test'
+
+	// Cucumber + JUnit 5
+	implementation 'io.cucumber:cucumber-java:7.15.0'
+	implementation 'io.cucumber:cucumber-junit-platform-engine:7.15.0'
+	implementation 'io.cucumber:cucumber-spring:7.15.0'
+	implementation 'org.junit.platform:junit-platform-suite:1.10.0'
+	implementation 'org.junit.jupiter:junit-jupiter-api:5.10.0'
+	runtimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.0'
+}
+
+sourceSets {
+	main {
+		java {
+			srcDirs = ['java']
+		}
+		resources {
+			srcDirs = ['resources']
+		}
+	}
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+	testLogging {
+		events "passed", "skipped", "failed"
+		showStandardStreams = true
+	}
+}
+
+// Disable bootJar since this is a test module
+bootJar {
+	enabled = false
+}
+
+jar {
+	enabled = true
+}
