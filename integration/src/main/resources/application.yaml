@@ -1,3 +1,26 @@
 spring:
   application:
     name: demo
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    topics:
+      user-events:
+        name: ${KAFKA_TOPIC_USER_EVENTS:user-events}
+        version: ${KAFKA_TOPIC_USER_EVENTS_VERSION:v1}
+        partitions: ${KAFKA_TOPIC_USER_EVENTS_PARTITIONS:3}
+        replication-factor: ${KAFKA_TOPIC_USER_EVENTS_REPLICATION:1}
+        default-headers:
+          message-type: "user-event"
+          source: "integration-test"
+          schema-version: "v1"
+  datasource:
+    url: ${DB2_JDBC_URL:jdbc:db2://localhost:50000/TESTDB}
+    username: ${DB2_USERNAME:db2user}
+    password: ${DB2_PASSWORD:db2pass}
+    driver-class-name: com.ibm.db2.jcc.DB2Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2

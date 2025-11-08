@@ -1,0 +1,121 @@
+{
+  "type": "record",
+  "name": "SnapshotEvent",
+  "namespace": "com.example.demo.avro",
+  "fields": [
+    {
+      "name": "header",
+      "type": {
+        "type": "record",
+        "name": "EventHeader",
+        "fields": [
+          {
+            "name": "eventName",
+            "type": "string"
+          },
+          {
+            "name": "trigger",
+            "type": {
+              "type": "array",
+              "items": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "payload",
+      "type": {
+        "type": "record",
+        "name": "EventPayload",
+        "fields": [
+          {
+            "name": "myid",
+            "type": "long"
+          },
+          {
+            "name": "myname",
+            "type": "string"
+          },
+          {
+            "name": "present",
+            "type": {
+              "type": "array",
+              "items": {
+                "type": "record",
+                "name": "mapid",
+                "fields": [
+                  {
+                    "name": "mapid",
+                    "type": "int"
+                  },
+                  {
+                    "name": "mapname",
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "default": []
+          },
+          {
+            "name": "classifications",
+            "type": {
+              "type": "record",
+              "name": "Classifications",
+              "fields": [
+                {
+                  "name": "enrolled",
+                  "type": {
+                    "type": "array",
+                    "items": {
+                      "type": "record",
+                      "name": "Enrolledmapid",
+                      "fields": [
+                        {
+                          "name": "mapid",
+                          "type": "int"
+                        },
+                        {
+                          "name": "mapname",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "default": []
+                },
+                {
+                  "name": "unenrolled",
+                  "type": {
+                    "type": "array",
+                    "items": {
+                      "type": "record",
+                      "name": "Unenrolledmapid",
+                      "fields": [
+                        {
+                          "name": "mapid",
+                          "type": "int"
+                        },
+                        {
+                          "name": "mapname",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "default": []
+                }
+              ]
+            },
+            "default": {
+              "enrolled": [],
+              "unenrolled": []
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+
