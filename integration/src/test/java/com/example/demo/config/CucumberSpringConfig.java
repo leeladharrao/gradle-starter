@@ -1,15 +1,19 @@
 package com.example.demo.config;
 
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.Import;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
+import io.cucumber.spring.CucumberContextConfiguration;
 
-@TestConfiguration
-@ComponentScan(basePackages = "com.example.demo")
-@Import({KafkaConfig.class, Db2Config.class})
-@EnableConfigurationProperties(KafkaTopicConfig.class)
+/**
+ * Cucumber Spring Configuration
+ * This class enables Spring Boot context for Cucumber tests
+ */
+@CucumberContextConfiguration
+@SpringBootTest(classes = com.example.demo.DemoApplication.class)
+@ActiveProfiles("bdd")
+@TestPropertySource(locations = "classpath:application-bdd.yml")
 public class CucumberSpringConfig {
-    // Configuration class for Cucumber Spring integration
+    // This class is used to configure Cucumber with Spring Boot
 }
 
