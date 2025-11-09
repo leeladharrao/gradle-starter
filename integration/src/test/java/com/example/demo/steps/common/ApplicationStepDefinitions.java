@@ -11,19 +11,19 @@ import io.cucumber.java.en.When;
  */
 public class ApplicationStepDefinitions {
     
-    @Given("the application is started")
-    public void theApplicationIsStarted() {
-        System.out.println("Application is started");
-    }
-
-    @When("I check the application status")
-    public void iCheckTheApplicationStatus() {
-        System.out.println("Checking application status");
-    }
-
-    @Then("the application should be running")
-    public void theApplicationShouldBeRunning() {
-        System.out.println("Application is running");
-    }
+//    @Given("the application is started")
+//    public void theApplicationIsStarted() {
+//        System.out.println("Application is started");
+//    }
+//
+//    @When("I check the application status")
+//    public void iCheckTheApplicationStatus() {
+//        System.out.println("Checking application status");
+//    }
+//
+//    @Then("the application should be running")
+//    public void theApplicationShouldBeRunning() {
+//        System.out.println("Application is running");
+//    }
 }
 

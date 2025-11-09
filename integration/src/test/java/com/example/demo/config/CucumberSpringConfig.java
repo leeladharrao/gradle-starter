@@ -11,5 +11,7 @@ import org.springframework.context.annotation.Import;
 @EnableConfigurationProperties(KafkaTopicConfig.class)
 public class CucumberSpringConfig {
     // Configuration class for Cucumber Spring integration
+    // Scans all packages including context, repository, service, and steps
+    // The cucumber-glue scope is automatically provided by cucumber-spring
 }
 
