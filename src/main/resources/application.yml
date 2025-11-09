@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: demo
+  
+  # PostgreSQL DataSource (main data source)
+  datasource:
+    url: jdbc:postgresql://localhost:5432/demo_db
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+  
+  # Kafka Configuration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8081}
+    consumer:
+      group-id: ${spring.application.name}-consumer-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    topics:
+      user-events:
+        name: ${KAFKA_TOPIC_USER_EVENTS:user-events}
+        partitions: ${KAFKA_TOPIC_PARTITIONS:3}
+        replication-factor: ${KAFKA_TOPIC_REPLICATION:1}
+
+# External Service Configuration
+external-service:
+  base-url: ${EXTERNAL_SERVICE_URL:https://qa-external-service.company.com}
+  timeout-ms: ${EXTERNAL_SERVICE_TIMEOUT:3000}
+  retry-attempts: ${EXTERNAL_SERVICE_RETRY:1}
+
+# Application specific configuration
+app:
+  kafka:
+    enabled: true
+  processing:
+    batch-size: 100
+    thread-pool-size: 5
+
+logging:
+  level:
+    root: INFO
+    com.example.demo: DEBUG
+    org.springframework.kafka: INFO
+    org.apache.kafka: WARN
+

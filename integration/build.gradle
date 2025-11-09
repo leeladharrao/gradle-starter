@@ -17,6 +17,9 @@ java {
 repositories {
 	mavenCentral()
 	maven { url = 'https://repo.spring.io/snapshot' }
+	maven {
+		url "https://packages.confluent.io/maven/"
+	}
 }
 
 dependencies {
@@ -29,10 +32,10 @@ dependencies {
 	implementation 'org.springframework.kafka:spring-kafka'
 	implementation 'org.springframework.kafka:spring-kafka-test'
 	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+	implementation 'org.springframework.boot:spring-boot-configuration-processor'
 
 	// Cucumber + JUnit 5
 	implementation 'io.cucumber:cucumber-java:7.15.0'
-//	implementation 'io.cucumber:cucumber-junit-platform-engine:7.15.0'
 	implementation 'io.cucumber:cucumber-spring:7.15.0'
 	implementation 'org.junit.platform:junit-platform-suite:1.10.0'
 	implementation 'org.junit.jupiter:junit-jupiter-api:5.10.0'
@@ -42,7 +45,14 @@ dependencies {
 	implementation 'org.apache.avro:avro:1.11.3'
 	implementation 'org.apache.kafka:kafka-clients'
 	
-	// DB2
+	// Confluent Kafka Avro Serializer
+	implementation 'io.confluent:kafka-avro-serializer:7.5.0'
+	implementation 'io.confluent:kafka-schema-registry-client:7.5.0'
+	
+	// PostgreSQL Driver
+	implementation 'org.postgresql:postgresql:42.7.1'
+	
+	// DB2 Driver
 	implementation 'com.ibm.db2:jcc:11.5.8.0'
 	
 	// Connection Pooling
@@ -51,6 +61,7 @@ dependencies {
 	// JSON processing
 	implementation 'com.fasterxml.jackson.core:jackson-databind'
 	implementation 'com.fasterxml.jackson.core:jackson-core'
+	implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
 
 	// Use the JUnit BOM to align platform/jupiter versions
 	testImplementation platform('org.junit:junit-bom:5.10.2')
@@ -61,17 +72,6 @@ dependencies {
 	// Cucumber JUnit Platform engine (pick a version compatible with JUnit 5.10.x)
 	testImplementation 'io.cucumber:cucumber-junit-platform-engine:7.15.0'
 
-}
-
-sourceSets {
-	main {
-		java {
-			srcDirs = ['java']
-		}
-		resources {
-			srcDirs = ['resources']
-		}
-	}
 }
 
 tasks.named('test') {
