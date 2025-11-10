@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "AccountEvent",
+  "namespace": "com.example.myapp.events",
+  "fields": [
+    {"name": "accountId", "type": "string"},
+    {"name": "segmentId", "type": "string"},
+    {"name": "segmentName", "type": "string"},
+    {"name": "batchId", "type": "string"},
+    {"name": "correlationId", "type": "string"},
+    {"name": "timestamp", "type": "long"}
+  ]
+}

@@ -1,0 +1,56 @@
+spring:
+  profiles:
+    include: postgres,db2,kafka
+
+  application:
+    name: account-integration-tests
+
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+
+# PostgreSQL Config
+postgres:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/test_postgres_db
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+# DB2 Config
+db2:
+  datasource:
+    url: jdbc:db2://localhost:50000/test_mydb
+    username: db2admin
+    password: db2password
+    driver-class-name: com.ibm.db2.jcc.DB2Driver
+
+# Kafka Config
+kafka:
+  bootstrap-servers: localhost:9092
+  producer:
+    key-serializer: org.apache.kafka.common.serialization.StringSerializer
+    value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+  consumer:
+    bootstrap-servers: localhost:9092
+    group-id: integration-test-group
+    auto-offset-reset: earliest
+    enable-auto-commit: true
+
+# Test Configuration
+test:
+  batch-id-prefix: TEST_
+  kafka:
+    topic: account-events
+    partition: 0
+  polling:
+    max-attempts: 20
+    delay-ms: 500
+    timeout-ms: 10000
+
+logging:
+  level:
+    com.example.myapp: DEBUG
+    org.springframework: INFO
+    org.apache.kafka: WARN
