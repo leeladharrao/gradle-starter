@@ -1,12 +1,10 @@
 plugins {
 	id 'java'
-	id 'org.springframework.boot' version '3.5.8-SNAPSHOT'
-	id 'io.spring.dependency-management' version '1.1.7'
 }
 
 group = 'com.example'
 version = '0.0.1-SNAPSHOT'
-description = 'Integration Tests for Spring Boot'
+description = 'Integration Tests - BDD Framework'
 
 java {
 	toolchain {
@@ -16,31 +14,18 @@ java {
 
 repositories {
 	mavenCentral()
-	maven { url = 'https://repo.spring.io/snapshot' }
 	maven { url = "https://packages.confluent.io/maven/" }
 }
 
 dependencies {
-	// Allow integration tests to access main application classes (adjust project path if different)
-	implementation project(':')
-
-	// Spring Boot (runtime/test utilities)
-	implementation 'org.springframework.boot:spring-boot-starter'
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-
-	// Spring Kafka
-	implementation 'org.springframework.kafka:spring-kafka'
-	testImplementation 'org.springframework.kafka:spring-kafka-test'
-
-	// JDBC + config processor
-	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
-	annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
-
+	// Note: Integration tests are completely isolated from main application
+	// We do NOT depend on the main application project to ensure complete isolation
+	
 	// Avro & Kafka clients
 	implementation 'org.apache.avro:avro:1.11.3'
-	implementation 'org.apache.kafka:kafka-clients:3.6.0' // pin a stable kafka-clients version
+	implementation 'org.apache.kafka:kafka-clients:3.6.0'
 
-	// Confluent serializers / schema registry (if you use confluent serializer in tests)
+	// Confluent serializers / schema registry for Avro serialization
 	implementation 'io.confluent:kafka-avro-serializer:7.5.0'
 	implementation 'io.confluent:kafka-schema-registry-client:7.5.0'
 
@@ -48,30 +33,29 @@ dependencies {
 	implementation 'org.postgresql:postgresql:42.7.1'
 	implementation 'com.ibm.db2:jcc:11.5.8.0'
 
-	// Connection pool
+	// Connection pool (optional, but useful for connection management)
 	implementation 'com.zaxxer:HikariCP:5.0.1'
 
-	// Jackson
+	// Jackson for JSON processing (if needed)
 	implementation 'com.fasterxml.jackson.core:jackson-databind:2.15.2'
 	implementation 'com.fasterxml.jackson.core:jackson-core:2.15.2'
 	implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.15.2'
 
-	// Cucumber + JUnit 5 integration (use test scope for BDD libs)
+	// Cucumber + JUnit 5 integration (BDD framework)
 	testImplementation 'io.cucumber:cucumber-java:7.15.0'
-	testImplementation 'io.cucumber:cucumber-spring:7.15.0'
 	testImplementation 'io.cucumber:cucumber-junit-platform-engine:7.15.0'
 	testImplementation 'org.junit.platform:junit-platform-suite:1.10.0'
 
-	// JUnit platform/jupiter (use BOM + explicit engine)
+	// JUnit platform/jupiter
 	testImplementation platform('org.junit:junit-bom:5.10.2')
 	testImplementation 'org.junit.jupiter:junit-jupiter'
 
 	// Awaitility for polling/wait utilities
 	testImplementation 'org.awaitility:awaitility:4.2.0'
 
-	// Helpful testing libs
-	testImplementation 'org.slf4j:slf4j-api:2.0.7'
-	testImplementation 'ch.qos.logback:logback-classic:1.4.7'
+	// Logging
+	implementation 'org.slf4j:slf4j-api:2.0.7'
+	implementation 'ch.qos.logback:logback-classic:1.4.7'
 }
 
 //sourceSets {
@@ -96,11 +80,7 @@ tasks.named('test') {
 	}
 }
 
-// Disable bootJar since this module is only for tests/integration code
-bootJar {
-	enabled = false
-}
-
+// This module is only for integration tests
 jar {
-	enabled = true
+	enabled = false
 }

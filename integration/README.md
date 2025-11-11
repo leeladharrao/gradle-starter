@@ -1,189 +1,249 @@
-# Integration Tests Module
+# Integration Tests - BDD Framework
 
-This module contains BDD functional test cases using Cucumber for testing Kafka event publishing and DB2 data validation.
+This module contains a BDD (Behavior-Driven Development) framework for integration testing using Cucumber, Java, and Gradle. The framework is completely isolated from the main application and uses `config.properties` for configuration instead of YAML files.
 
 ## Key Features
 
 - **Complete Isolation**: Integration tests are completely isolated from the main application
-- **Spring Boot Compatible**: Uses Spring Boot test configuration without interfering with main app
-- **Kafka Integration**: Supports Avro message publishing with headers
-- **DB2 Validation**: Validates database records after message processing
+- **No Spring Boot Dependencies**: Uses plain Java with JDBC and Kafka clients
+- **Properties-based Configuration**: Uses `config.properties` instead of YAML files
 - **BDD Testing**: Uses Cucumber for readable, maintainable test scenarios
+- **Database Support**: Supports both PostgreSQL and DB2 databases
+- **Kafka Integration**: Supports Avro message publishing with headers
+- **No Docker Required**: Uses direct database and Kafka connections
 
-## Architecture
+## Project Structure
 
-### Isolation Strategy
+```
+integration/
+├── src/
+│   └── test/
+│       ├── java/
+│       │   └── com/
+│       │       └── example/
+│       │           └── demo/
+│       │               ├── db/
+│       │               │   └── DatabaseReader.java          # Database utility for PostgreSQL and DB2
+│       │               ├── kafka/
+│       │               │   ├── KafkaAvroPublisher.java     # Kafka publisher for Avro messages
+│       │               │   └── AvroRecordBuilder.java      # Avro record builder
+│       │               ├── runners/
+│       │               │   └── UserSyncEventsTestRunner.java  # Test runner
+│       │               ├── steps/
+│       │               │   ├── UserSyncEventsSteps.java    # Step definitions
+│       │               │   └── Hooks.java                  # Cucumber hooks
+│       │               └── utils/
+│       │                   └── ConfigReader.java           # Configuration reader
+│       └── resources/
+│           ├── config.properties                           # Configuration file
+│           ├── cucumber.properties                         # Cucumber configuration
+│           ├── avro/
+│           │   └── schema/
+│           │       └── snapshot-event.avsc                 # Avro schema
+│           └── features/
+│               └── user-sync-events.feature                # BDD feature file
+└── build.gradle                                            # Gradle build file
+```
 
-The integration module is completely isolated from the main application:
+## Configuration
 
-1. **Separate Configuration**: Uses `IntegrationTestConfig` instead of main `DemoApplication`
-2. **Test Profile**: Uses `integration` profile with `application-integration.yml`
-3. **No Web Environment**: Tests run without web server (`WebEnvironment.NONE`)
-4. **Separate Component Scan**: Only scans test-specific packages
+### config.properties
 
-### Components
+All configuration is stored in `integration/src/test/resources/config.properties`. Update this file with your database and Kafka connection details:
 
-1. **KafkaPublisherService**: High-level service for publishing messages
-   - `initializeTopic(topicKey)`: Initialize Kafka topic
-   - `buildAvroPayload(dataMap)`: Build Avro records from data
-   - `publishAvroMessage(...)`: Publish Avro messages with headers
-   - `buildAndPublishAvroMessage(...)`: Convenience methods
+```properties
+# PostgreSQL Configuration
+postgres.url=jdbc:postgresql://localhost:5432/demo_db
+postgres.username=postgres
+postgres.password=postgres
 
-2. **KafkaTestPublisher**: Low-level Kafka publisher utility
-   - Handles actual Kafka producer operations
-   - Manages message serialization
+# DB2 Configuration
+db2.url=jdbc:db2://localhost:50000/MYDB2
+db2.username=db2user
+db2.password=db2pass
 
-3. **Db2Helper**: Database validation utility
-   - `validateQuery(query, expectedData)`: Validate DB2 records
-   - `waitForAccountLink(...)`: Poll for account linkage
-
-4. **AvroRecordBuilder**: Builds Avro records from schemas
-
-## Setup
-
-### Prerequisites
-
-- Java 24
-- Kafka broker running (default: localhost:9092)
-- Schema Registry (if using Confluent serializer, default: localhost:8081)
-- DB2 database accessible
-- PostgreSQL database (if needed)
-
-### Configuration
-
-Update `src/test/resources/application-integration.yml`:
-
-```yaml
-spring:
-  kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
-    producer:
-      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
-    properties:
-      schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8081}
-
-  datasource:
-    db2:
-      url: ${DB2_JDBC_URL:jdbc:db2://localhost:50000/MYDB2}
-      username: ${DB2_USERNAME:db2user}
-      password: ${DB2_PASSWORD:db2pass}
-
-integration:
-  kafka-topic: ${KAFKA_TOPIC:user-events}
-  timeout-seconds: ${INTEGRATION_TIMEOUT_SECONDS:180}
+# Kafka Configuration
+kafka.bootstrap.servers=localhost:9092
+kafka.topic.user.sync.events=user-sync-events
+kafka.schema.registry.url=http://localhost:8081
 ```
 
 ### Environment Variables
 
-- `KAFKA_BOOTSTRAP_SERVERS`: Kafka broker address
-- `SCHEMA_REGISTRY_URL`: Schema Registry URL
-- `DB2_JDBC_URL`: DB2 connection URL
-- `DB2_USERNAME`: DB2 username
-- `DB2_PASSWORD`: DB2 password
-- `KAFKA_TOPIC`: Kafka topic name
+You can override configuration values using environment variables. The `ConfigReader` class checks environment variables before reading from the properties file. Environment variable names should be in UPPER_CASE with dots replaced by underscores:
+
+- `POSTGRES_URL` instead of `postgres.url`
+- `KAFKA_BOOTSTRAP_SERVERS` instead of `kafka.bootstrap.servers`
+
+## Test Execution Flow
+
+The test scenario follows this flow:
+
+1. **Read from PostgreSQL**: Get account and segment ID from PostgreSQL
+2. **Query Mapping Data**: Query PostgreSQL for additional mapping data
+3. **Create Kafka Message**: Create Avro message with account data and headers
+4. **Publish to Kafka**: Produce message to Kafka topic "user-sync-events"
+5. **Wait for Processing**: Wait for the message to be processed by the application
+6. **Query DB2**: Query DB2 to verify the account is mapped to segment
+7. **Verification**: Verify that account is correctly mapped to segment in DB2
 
 ## Running Tests
+
+### Run All Tests
 
 ```bash
 cd integration
 ../gradlew test
 ```
 
-Or run specific feature:
+### Run Specific Test
 
 ```bash
-../gradlew test --tests "com.example.demo.runners.TestRunner"
+../gradlew test --tests "com.example.demo.runners.UserSyncEventsTestRunner"
 ```
 
-## Feature Files
+### Run with Specific Tags
 
-### kafka-db2-validation.feature
+Update the feature file to include tags, then run:
 
-Basic scenario for sending Kafka messages and validating DB2:
+```bash
+../gradlew test --tests "com.example.demo.runners.UserSyncEventsTestRunner" -Dcucumber.filter.tags="@user-sync"
+```
+
+## Test Scenario
+
+### Feature File: user-sync-events.feature
 
 ```gherkin
-Feature: Send Kafka event and validate DB2 data
+Feature: User Sync Events - Account to Segment Mapping
 
-  @integration @kafka @db2 @avro
-  Scenario: Send dynamic Avro or JSON message and verify DB2 record
-    Given a Kafka message with dynamic values
-      | eventName | user-updated |
-      | myid      | 12345        |
-      | myname    | User         |
-    When the message is sent to Kafka topic "user-events"
-    Then validate the record in DB2 with query "SELECT * FROM USER_TABLE WHERE myid = 12345"
+  Background:
+    Given the test environment is configured
+
+  @integration @kafka @db2 @postgres @user-sync
+  Scenario: Verify account is mapped to segment after user sync event
+    Given I read account and segment ID from PostgreSQL
+    And I query PostgreSQL for mapping data for account "<account_id>"
+    When I publish a Kafka Avro message to topic "user-sync-events" with account data and headers
+    And I wait for the message to be processed
+    Then I verify in DB2 that account is mapped to segment
+      | user_id    | TEST_001 |
+      | account_id | <account_id> |
+      | segment_id | <segment_id> |
 ```
 
-### kafka-json-validation.feature
+## Components
 
-Scenarios for JSON message handling (when implemented).
+### ConfigReader
 
-## Avro Schema
+Utility class for reading configuration from `config.properties`. Supports:
+- Reading string, integer, and boolean properties
+- Environment variable overrides
+- Default values
 
-The Avro schema is located at `src/test/resources/avro/schema/snapshot-event.avsc`.
+### DatabaseReader
 
-It defines:
-- Header (eventName, trigger)
-- Payload (myid, myname, present segments, classifications)
+Utility class for database operations:
+- PostgreSQL queries
+- DB2 queries
+- Connection management
+- Result set handling
 
-## Extending
+### KafkaAvroPublisher
 
-### Adding New Topics
+Utility class for publishing Avro messages to Kafka:
+- Avro serialization
+- Message headers
+- Topic publishing
+- Connection management
 
-Update `application-integration.yml`:
+### AvroRecordBuilder
 
-```yaml
-integration:
-  kafka-topic: your-topic-name
-```
+Utility class for building Avro records:
+- Schema loading
+- Record creation
+- Type conversion
+- Nested record handling
 
-### Using Main Application Classes
+### UserSyncEventsSteps
 
-The integration module has access to main application classes via:
-```gradle
-implementation project(':')
-```
+Step definitions for BDD scenarios:
+- Test setup and teardown
+- Database queries
+- Kafka message publishing
+- Assertions and verification
 
-However, to maintain isolation, prefer creating test-specific utilities.
+## Database Schema Requirements
 
-### Adding New Step Definitions
+### PostgreSQL
 
-1. Create step definition class in `com.example.demo.steps`
-2. Annotate with `@SpringBootTest` (inherited from `CucumberSpringContextConfig`)
-3. Use `@Autowired` to inject services
+The test expects the following tables:
+
+1. **accounts** table with columns:
+   - `account_id` (primary key)
+   - `segment_id`
+   - `status`
+
+2. **account_segment_mapping** table with columns:
+   - `account_id`
+   - `map_id`
+   - `map_name`
+   - (other mapping columns as needed)
+
+### DB2
+
+The test expects the following table:
+
+1. **target_users** table with columns:
+   - `id` (primary key, e.g., TEST_001)
+   - `account_id`
+   - `segment_id`
+   - (other columns as needed)
+
+## Prerequisites
+
+- Java 24
+- Gradle
+- PostgreSQL database (accessible)
+- DB2 database (accessible)
+- Kafka broker (running)
+- Schema Registry (if using Confluent Avro serializer)
+
+## Isolation from Main Application
+
+The integration module is completely isolated from the main application:
+
+1. **No Dependency**: Does not depend on the main application project
+2. **No Spring Boot**: Does not use Spring Boot auto-configuration
+3. **Separate Configuration**: Uses `config.properties` instead of `application.yml`
+4. **Plain Java**: Uses plain Java with JDBC and Kafka clients
+5. **Test-only Code**: All code is in `src/test` directory
 
 ## Troubleshooting
 
-### Schema Not Found
+### Database Connection Issues
 
-Ensure `avro/schema/snapshot-event.avsc` exists in `src/test/resources`.
+- Verify database URLs, usernames, and passwords in `config.properties`
+- Check network connectivity to database servers
+- Verify database drivers are in classpath
 
 ### Kafka Connection Issues
 
-Check:
-- Kafka broker is running
-- `KAFKA_BOOTSTRAP_SERVERS` is correct
-- Network connectivity
+- Verify Kafka bootstrap servers in `config.properties`
+- Check Kafka broker is running
+- Verify Schema Registry URL if using Confluent serializer
 
-### DB2 Connection Issues
+### Test Failures
 
-Check:
-- DB2 is accessible
-- Credentials in `application-integration.yml` are correct
-- JDBC driver is in classpath
+- Check logs for detailed error messages
+- Verify database tables exist and have data
+- Verify Kafka topic exists and is accessible
+- Check Avro schema is correct
 
-### Spring Context Issues
+## Future Enhancements
 
-Ensure:
-- `CucumberSpringContextConfig` is in the glue code
-- Test profile `integration` is active
-- No conflicting bean definitions
-
-## Best Practices
-
-1. **Isolation**: Never import main application configuration classes
-2. **Profiles**: Always use `integration` profile for tests
-3. **Configuration**: Use environment variables for sensitive data
-4. **Logging**: Use appropriate log levels (DEBUG for troubleshooting)
-5. **Cleanup**: Ensure proper resource cleanup in hooks
-
+- Support for multiple test scenarios
+- Enhanced error handling and retry logic
+- Test data setup and teardown utilities
+- Performance testing capabilities
+- Reporting enhancements
