@@ -2,85 +2,70 @@ plugins {
 	id 'java'
 }
 
-group = 'com.example'
-version = '0.0.1-SNAPSHOT'
-description = 'Integration Tests - BDD Framework'
-
 java {
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(24)
-	}
+	sourceCompatibility = '21'
+	targetCompatibility = '21'
 }
 
 repositories {
 	mavenCentral()
-	maven { url = "https://packages.confluent.io/maven/" }
 }
 
 dependencies {
-	// Note: Integration tests are completely isolated from main application
-	// We do NOT depend on the main application project to ensure complete isolation
-	
-	// Avro & Kafka clients
-	implementation 'org.apache.avro:avro:1.11.3'
-	implementation 'org.apache.kafka:kafka-clients:3.6.0'
+	// Cucumber BDD
+	testImplementation 'io.cucumber:cucumber-java:7.14.0'
+	testImplementation 'io.cucumber:cucumber-junit-platform-engine:7.14.0'
+	testImplementation 'io.cucumber:cucumber-picocontainer:7.14.0'
 
-	// Confluent serializers / schema registry for Avro serialization
-	implementation 'io.confluent:kafka-avro-serializer:7.5.0'
-	implementation 'io.confluent:kafka-schema-registry-client:7.5.0'
+	// JUnit5
+	testImplementation 'org.junit.platform:junit-platform-suite:1.9.3'
+	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.9.3'
+	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.9.3'
 
-	// Database drivers
-	implementation 'org.postgresql:postgresql:42.7.1'
-	implementation 'com.ibm.db2:jcc:11.5.8.0'
+	// Kafka
+	testImplementation 'org.apache.kafka:kafka-clients:3.6.0'
+	testImplementation 'org.apache.avro:avro:1.11.3'
+//	testImplementation 'io.confluent:kafka-avro-serializer:7.5.0'
 
-	// Connection pool (optional, but useful for connection management)
-	implementation 'com.zaxxer:HikariCP:5.0.1'
+	// Database Drivers
+	testImplementation 'org.postgresql:postgresql:42.7.1'
+	testImplementation 'com.ibm.db2:jcc:11.5.8.0'
 
-	// Jackson for JSON processing (if needed)
-	implementation 'com.fasterxml.jackson.core:jackson-databind:2.15.2'
-	implementation 'com.fasterxml.jackson.core:jackson-core:2.15.2'
-	implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.15.2'
+	// Connection Pooling
+	testImplementation 'com.zaxxer:HikariCP:5.1.0'
 
-	// Cucumber + JUnit 5 integration (BDD framework)
-	testImplementation 'io.cucumber:cucumber-java:7.15.0'
-	testImplementation 'io.cucumber:cucumber-junit-platform-engine:7.15.0'
-	testImplementation 'org.junit.platform:junit-platform-suite:1.10.0'
-
-	// JUnit platform/jupiter
-	testImplementation platform('org.junit:junit-bom:5.10.2')
-	testImplementation 'org.junit.jupiter:junit-jupiter'
-
-	// Awaitility for polling/wait utilities
-	testImplementation 'org.awaitility:awaitility:4.2.0'
+	// Configuration
+	testImplementation 'commons-configuration:commons-configuration:1.10'
+	testImplementation 'commons-io:commons-io:2.14.0'
 
 	// Logging
-	implementation 'org.slf4j:slf4j-api:2.0.7'
-	implementation 'ch.qos.logback:logback-classic:1.4.7'
+	testImplementation 'org.slf4j:slf4j-api:2.0.9'
+	testRuntimeOnly 'ch.qos.logback:logback-classic:1.4.11'
+
+	// Assertions
+	testImplementation 'org.assertj:assertj-core:3.24.1'
+
+	// JSON
+	testImplementation 'com.google.code.gson:gson:2.10.1'
+
+	// Utilities
+	testImplementation 'org.apache.commons:commons-lang3:3.13.0'
 }
 
-//sourceSets {
-//	test {
-//		java.srcDirs = ['src/test/java']
-//		resources.srcDirs = ['src/test/resources']
-//	}
-//}
-
-configurations.all {
-	resolutionStrategy {
-		force 'ch.qos.logback:logback-classic:1.4.14'
-		force 'ch.qos.logback:logback-core:1.4.14'
+test {
+	useJUnitPlatform {
+		includeTags 'integration'
 	}
-}
 
-tasks.named('test') {
-	useJUnitPlatform()
 	testLogging {
 		events "passed", "skipped", "failed"
-		showStandardStreams = true
+		exceptionFormat "full"
 	}
 }
 
-// This module is only for integration tests
-jar {
-	enabled = false
+task integrationTest(type: Test) {
+	useJUnitPlatform {
+		includeTags 'integration'
+	}
+	description = 'Run BDD integration tests'
 }
