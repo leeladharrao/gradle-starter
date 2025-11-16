@@ -1,71 +1,57 @@
 plugins {
 	id 'java'
+	id 'org.springframework.boot' version '3.5.8-SNAPSHOT'
+	id 'io.spring.dependency-management' version '1.1.7'
 }
 
 java {
-	sourceCompatibility = '21'
-	targetCompatibility = '21'
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(24)
+	}
 }
 
 repositories {
 	mavenCentral()
+	maven { url = 'https://repo.spring.io/snapshot' }
 }
 
 dependencies {
-	// Cucumber BDD
-	testImplementation 'io.cucumber:cucumber-java:7.14.0'
-	testImplementation 'io.cucumber:cucumber-junit-platform-engine:7.14.0'
-	testImplementation 'io.cucumber:cucumber-picocontainer:7.14.0'
+	// Spring Boot Test
+	testImplementation 'org.springframework.boot:spring-boot-starter-test:3.5.8-SNAPSHOT'
 
-	// JUnit5
-	testImplementation 'org.junit.platform:junit-platform-suite:1.9.3'
-	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.9.3'
-	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.9.3'
+	// Cucumber
+	testImplementation 'io.cucumber:cucumber-java:7.14.0'
+	testImplementation 'io.cucumber:cucumber-spring:7.14.0'
+	testImplementation 'io.cucumber:cucumber-junit-platform-engine:7.14.0'
+	testImplementation 'org.junit.platform:junit-platform-suite:1.10.0'
+	testImplementation 'org.springframework.boot:spring-boot-starter-jdbc'
 
 	// Kafka
+	testImplementation 'org.springframework.kafka:spring-kafka:3.1.0'
 	testImplementation 'org.apache.kafka:kafka-clients:3.6.0'
 	testImplementation 'org.apache.avro:avro:1.11.3'
-//	testImplementation 'io.confluent:kafka-avro-serializer:7.5.0'
 
-	// Database Drivers
-	testImplementation 'org.postgresql:postgresql:42.7.1'
+	// Databases
+	testImplementation 'org.postgresql:postgresql:42.7.0'
 	testImplementation 'com.ibm.db2:jcc:11.5.8.0'
+	testImplementation 'com.h2database:h2:2.2.224'
 
-	// Connection Pooling
-	testImplementation 'com.zaxxer:HikariCP:5.1.0'
-
-	// Configuration
-	testImplementation 'commons-configuration:commons-configuration:1.10'
-	testImplementation 'commons-io:commons-io:2.14.0'
-
-	// Logging
-	testImplementation 'org.slf4j:slf4j-api:2.0.9'
-	testRuntimeOnly 'ch.qos.logback:logback-classic:1.4.11'
-
-	// Assertions
+	// Testing utilities
+	testImplementation 'com.google.code.gson:gson:2.10.1'
 	testImplementation 'org.assertj:assertj-core:3.24.1'
 
-	// JSON
-	testImplementation 'com.google.code.gson:gson:2.10.1'
+	// Logging
+	testImplementation 'ch.qos.logback:logback-classic:1.4.11'
 
-	// Utilities
-	testImplementation 'org.apache.commons:commons-lang3:3.13.0'
+	// Lombok
+	testCompileOnly 'org.projectlombok:lombok:1.18.30'
+	testAnnotationProcessor 'org.projectlombok:lombok:1.18.30'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
 }
 
 test {
-	useJUnitPlatform {
-		includeTags 'integration'
-	}
-
-	testLogging {
-		events "passed", "skipped", "failed"
-		exceptionFormat "full"
-	}
-}
-
-task integrationTest(type: Test) {
-	useJUnitPlatform {
-		includeTags 'integration'
-	}
-	description = 'Run BDD integration tests'
+	systemProperties = System.getProperties()
 }

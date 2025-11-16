@@ -21,26 +21,7 @@ repositories {
 
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter'
-	implementation 'org.springframework.boot:spring-boot-starter-web'
-	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
-	implementation 'org.springframework.kafka:spring-kafka'
-	
-	// PostgreSQL Driver
-	implementation 'org.postgresql:postgresql:42.7.1'
-	
-	// Connection Pooling (included in spring-boot-starter-jdbc, but explicit for clarity)
-	implementation 'com.zaxxer:HikariCP:5.0.1'
-	
-	// JSON processing
-	implementation 'com.fasterxml.jackson.core:jackson-databind'
-	implementation 'com.fasterxml.jackson.core:jackson-core'
-	implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
-	
-	// Avro (if needed for Kafka)
-	implementation 'org.apache.avro:avro:1.11.3'
-	
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	testImplementation 'org.springframework.kafka:spring-kafka-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
