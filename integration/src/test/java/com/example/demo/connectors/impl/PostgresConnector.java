@@ -1,22 +1,24 @@
-package com.example.demo.connectors;
+package com.example.demo.connectors.impl;
 
+import com.example.demo.connectors.IPostgresConnector;
 import com.example.demo.exceptions.PostgresQueryException;
 import com.example.demo.model.offer.OfferMapping;
 import com.example.demo.model.segment.Segment;
 import com.example.demo.utils.LoggerUtil;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Component;
-import org.springframework.beans.factory.annotation.Qualifier;
-import java.util.List;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Qualifier;
 import java.util.List;
 
 @Component
-public class PostgresH2Connector implements IPostgresConnector {
+public class PostgresConnector implements IPostgresConnector {
+
+    @Autowired
+    @Qualifier("postgresJdbcTemplate")
     private final JdbcTemplate jdbcTemplate;
 
-    public PostgresH2Connector(@Qualifier("postgresJdbcTemplate") JdbcTemplate jdbcTemplate) {
+    public PostgresConnector(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -32,11 +34,11 @@ public class PostgresH2Connector implements IPostgresConnector {
                         segment.setSegmentName(rs.getString("segment_name"));
                         return segment;
                     });
-            LoggerUtil.info("[H2] Retrieved {} segments for targetId: {}, customerId: {}", segments.size(), targetId, customerId);
+            LoggerUtil.info("Retrieved {} segments for targetId: {}, customerId: {}", segments.size(), targetId, customerId);
             return segments;
         } catch (Exception e) {
-            LoggerUtil.error("Failed to query segments from H2", e);
-            throw new PostgresQueryException("Failed to query segments from H2", e);
+            LoggerUtil.error("Failed to query segments from Postgres", e);
+            throw new PostgresQueryException("Failed to query segments", e);
         }
     }
 
@@ -53,11 +55,11 @@ public class PostgresH2Connector implements IPostgresConnector {
                         segment.setSegmentName(rs.getString("segment_name"));
                         return segment;
                     });
-            LoggerUtil.info("[H2] Retrieved {} segments by ids", segments.size());
+            LoggerUtil.info("Retrieved {} segments by ids", segments.size());
             return segments;
         } catch (Exception e) {
-            LoggerUtil.error("Failed to query segments by ids from H2", e);
-            throw new PostgresQueryException("Failed to query segments by ids from H2", e);
+            LoggerUtil.error("Failed to query segments by ids from Postgres", e);
+            throw new PostgresQueryException("Failed to query segments by ids", e);
         }
     }
 
@@ -71,15 +73,15 @@ public class PostgresH2Connector implements IPostgresConnector {
                     (rs, rowNum) -> {
                         OfferMapping mapping = new OfferMapping();
                         mapping.setSegmentId(rs.getInt("segment_id"));
-                        mapping.getS(rs.getInt("offer_id"));
+                        mapping.setOfferId(rs.getInt("offer_id"));
                         mapping.setOfferName(rs.getString("offer_name"));
                         return mapping;
                     });
-            LoggerUtil.info("[H2] Retrieved {} offer mappings for segments: {}", mappings.size(), segmentIds);
+            LoggerUtil.info("Retrieved {} offer mappings for segments: {}", mappings.size(), segmentIds);
             return mappings;
         } catch (Exception e) {
-            LoggerUtil.error("Failed to query offer mappings from H2", e);
-            throw new PostgresQueryException("Failed to query offer mappings from H2", e);
+            LoggerUtil.error("Failed to query offer mappings from Postgres", e);
+            throw new PostgresQueryException("Failed to query offer mappings", e);
         }
     }
 }

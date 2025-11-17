@@ -1,8 +1,10 @@
-package com.example.demo.connectors;
+package com.example.demo.connectors.impl;
 
+import com.example.demo.connectors.IDatabase2Connector;
 import com.example.demo.exceptions.*;
 import com.example.demo.model.offer.OfferState;
 import com.example.demo.utils.LoggerUtil;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -10,9 +12,12 @@ import java.util.List;
 
 @Component
 public class Database2Connector implements IDatabase2Connector {
+
+    @Autowired
+    @Qualifier("db2JdbcTemplate")
     private final JdbcTemplate jdbcTemplate;
 
-    public Database2Connector(@Qualifier("db2JdbcTemplate") JdbcTemplate jdbcTemplate) {
+    public Database2Connector(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 

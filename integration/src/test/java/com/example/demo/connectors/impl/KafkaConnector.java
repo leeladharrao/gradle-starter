@@ -1,5 +1,6 @@
-package com.example.demo.connectors;
+package com.example.demo.connectors.impl;
 
+import com.example.demo.connectors.IKafkaConnector;
 import com.example.demo.exceptions.KafkaPublishException;
 import com.example.demo.utils.LoggerUtil;
 import org.apache.avro.generic.GenericRecord;
