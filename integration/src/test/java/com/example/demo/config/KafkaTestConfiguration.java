@@ -10,11 +10,14 @@ import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.core.ProducerFactory;
 
+import org.springframework.context.annotation.Profile;
+
 import java.util.HashMap;
 import java.util.Map;
 
 @Configuration
 @EnableKafka
+@Profile({"mock", "integration"})
 public class KafkaTestConfiguration {
 
     @Value("${spring.kafka.bootstrap-servers}")

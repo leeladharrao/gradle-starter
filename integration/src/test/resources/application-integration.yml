@@ -1,5 +1,21 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/
-    username: postgres
-    password: postgres
+    postgres:
+      url: jdbc:postgresql://localhost:5432/demo_db
+      username: ${POSTGRES_USER:postgres}
+      password: ${POSTGRES_PASSWORD:postgres}
+      driver-class-name: org.postgresql.Driver
+    db2:
+      url: jdbc:db2://localhost:50000/demo_db
+      username: ${DB2_USER:db2inst1}
+      password: ${DB2_PASSWORD:password}
+      driver-class-name: com.ibm.db2.jcc.DB2Driver
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: demo-integration-test-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer

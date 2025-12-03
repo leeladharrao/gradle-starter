@@ -24,10 +24,12 @@ dependencies {
 	testImplementation 'io.cucumber:cucumber-spring:7.14.0'
 	testImplementation 'io.cucumber:cucumber-junit-platform-engine:7.14.0'
 	testImplementation 'org.junit.platform:junit-platform-suite:1.10.0'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testImplementation 'org.springframework.boot:spring-boot-starter-jdbc'
 
 	// Kafka
 	testImplementation 'org.springframework.kafka:spring-kafka:3.1.0'
+	testImplementation 'org.springframework.kafka:spring-kafka-test:3.1.0'
 	testImplementation 'org.apache.kafka:kafka-clients:3.6.0'
 	testImplementation 'org.apache.avro:avro:1.11.3'
 

@@ -12,7 +12,7 @@ import org.junit.platform.suite.api.Suite;
 @ConfigurationParameter(key = Constants.PLUGIN_PROPERTY_NAME, value = "pretty")
 @ConfigurationParameter(key = Constants.PLUGIN_PROPERTY_NAME, value = "html:target/cucumber-reports/cucumber.html")
 @ConfigurationParameter(key = Constants.PLUGIN_PROPERTY_NAME, value = "json:target/cucumber-reports/cucumber.json")
-@ConfigurationParameter(key = Constants.GLUE_PROPERTY_NAME, value = "com.yourcompany.application-name.integration.stepdef,com.yourcompany.application-name.integration.hook")
+@ConfigurationParameter(key = Constants.GLUE_PROPERTY_NAME, value = "com.example.demo")
 @ConfigurationParameter(key = Constants.FEATURES_PROPERTY_NAME, value = "src/test/resources/features")
 public class CucumberTestRunner {
 }
