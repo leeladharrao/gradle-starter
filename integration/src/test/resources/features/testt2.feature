@@ -4,17 +4,37 @@ Feature: BA Enrollment Based on Segment Classification
   I want to verify that the application name application correctly enrolls BAs into offers
   So that the offer state in DB2 reflects the segment classifications using the segment-to-offer mappings from Postgres
 
-  Scenario: BA 123456 is enrolled into offers based on segment classifications 12, 13, 14
-    Given BA with id 123456 is expected to be classified into segments 12, 13, and 14
-    And the current enrolled offers for BA 123456 are retrieved from DB2
+  Scenario Outline: BA <ba_id> is enrolled into offers based on segment classifications <segments>
+    Given BA with id <ba_id> has an existing offer <existing_offer_id>
+    When additional segments <segments> are classified
+    Then the existing offer should be unenrolled
+    And the new offer <new_offer_id> should be enrolled
 
-    When a segmentation snapshot event for BA is published to Kafka topic
-    And the application consumes and processes the segmentation event
-    And the application retrieves the segment-to-offer mappings from the Postgres table
-    And the application determines the new set of eligible offers based on the updated segment classifications
-    And the application enrolls the calculated offers and updates them in DB2
+    Examples:
+      | ba_id  | existing_offer_id | segments   | new_offer_id |
+      | 123456 | 1324              | 12, 13, 14 | 9001         |
+      | 987654 | 5555              | 8, 9       | 9002         |
+      | 456789 | 1000              | 1, 2, 3    | 9003         |
+      | 999999 | 1001, 1002        | 40, 41     | 8001, 8002   |
 
-    Then the currently enrolled offers for BA are retrieved from DB2
-    And the expected eligible offers are calculated based on the previous exisitng offers and the classified segments
-    Then the actual enrolled offers recorded in DB2 match the expected eligible offers
-    And all offers that correspond to segments in the Postgres mapping table must be enrolled in DB2
+  Scenario Outline: BA <ba_id> has existing offer unenrolled when segment combination does not match any offer
+    Given BA with id <ba_id> has an existing offer <existing_offer_id>
+    When additional segments <segments> are classified
+    Then the existing offer should be unenrolled
+    And no new offer should be enrolled
+
+    Examples:
+      | ba_id  | existing_offer_id | segments |
+      | 111111 | 2000              | 99, 100  |
+      | 222222 | 3000              | 50       |
+      | 333333 | 4000              | 77, 88   |
+
+  Scenario Outline: BA <ba_id> retains existing offer and invalid offer <invalid_offer_id> is not enrolled
+    Given BA with id <ba_id> has an existing offer <existing_offer_id>
+    When additional segments <segments> are classified
+    Then the existing offer <existing_offer_id> should remain enrolled
+    And the invalid offer <invalid_offer_id> should not be enrolled
+
+    Examples:
+      | ba_id  | existing_offer_id | segments | invalid_offer_id |
+      | 777777 | 6000              | 999      | 9999             |

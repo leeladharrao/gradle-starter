@@ -15,4 +15,6 @@ public class OfferState {
     private Integer offerId;
     private String offerName;
     private String status;
+    private java.sql.Date startDate;
+    private java.sql.Date endDate;
 }
