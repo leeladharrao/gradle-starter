@@ -14,8 +14,9 @@ public class OfferTargetValidator extends CommonValidator {
     @Autowired
     private IDatabase2Connector database2Connector;
 
-    public void validateOfferTarget(Integer offerId, Integer targetId, Boolean expectedEligible) {
+    public void validateOfferTarget(com.example.demo.model.offer.OfferState offer, Integer targetId, Boolean expectedEligible) {
         try {
+            Integer offerId = offer.getOfferId();
             List<OfferTarget> targets = database2Connector.queryOfferTargets(offerId);
             OfferTarget target = targets.stream()
                     .filter(t -> t.getTargetId().equals(targetId))

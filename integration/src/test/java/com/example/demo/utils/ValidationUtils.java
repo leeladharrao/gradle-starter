@@ -2,6 +2,7 @@ package com.example.demo.utils;
 
 import com.example.demo.connectors.IDatabase2Connector;
 import com.example.demo.model.offer.OfferState;
+import com.example.demo.validator.CommonValidator;
 import com.example.demo.validator.EventStoreValidator;
 import com.example.demo.validator.OfferItemValidator;
 import com.example.demo.validator.OfferTargetValidator;
@@ -11,9 +12,10 @@ import org.springframework.stereotype.Component;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Component
-public class ValidationUtils {
+public class ValidationUtils extends CommonValidator {
 
     @Autowired
     private IDatabase2Connector database2Connector;
@@ -35,18 +37,18 @@ public class ValidationUtils {
             // 1. Fetch all ENROLLED offers for this BA
             List<OfferState> enrolledOffers = database2Connector.queryOffersByStatus(baId, "ENROLLED");
 
-            for (Integer offerId : offerIds) {
-                // 2. Validate presence and status in the fetched list
-                offerItemValidator.validatePresent(enrolledOffers, offerId);
-                offerItemValidator.validateStatus(enrolledOffers, offerId, "ENROLLED");
+            // 2. Validate presence in bulk
+            validatePresent(enrolledOffers, offerIds);
 
-                // 3. Validate other tables
-                offerValueValidator.validateOfferValues(offerId, Collections.emptyMap()); // Assuming empty/default
-                offerTargetValidator.validateOfferTarget(offerId, baId, true);
+            // 3. Validate status and other tables for each offer
+            for (OfferState offer : enrolledOffers) {
+                if (offerIds.contains(offer.getOfferId())) {
+                    offerItemValidator.validateStatus(offer, "ENROLLED");
+                    offerValueValidator.validateOfferValues(offer, Collections.emptyMap());
+                    offerTargetValidator.validateOfferTarget(offer, baId, true);
+                }
             }
-            // Event Store check is usually per BA (enrollment event), checking once per BA is verified logic?
-            // "Event store for only enrollment". It implies checking the event happened.
-            eventStoreValidator.validateEventStore(baId);
+            eventStoreValidator.validateEventStore(baId, enrolledOffers, "NEW_ENROLLMENT");
 
             LoggerUtil.info("Enrollment validation successful for Offers " + offerIds + ", BA " + baId);
         } catch (Exception e) {
@@ -60,13 +62,15 @@ public class ValidationUtils {
             // 1. Fetch all UNENROLLED offers for this BA
             List<OfferState> unenrolledOffers = database2Connector.queryOffersByStatus(baId, "UNENROLLED");
 
-            for (Integer offerId : offerIds) {
-                // 2. Validate presence and status in the fetched list
-                offerItemValidator.validatePresent(unenrolledOffers, offerId);
-                offerItemValidator.validateStatus(unenrolledOffers, offerId, "UNENROLLED");
+            // 2. Validate presence in bulk
+            validatePresent(unenrolledOffers, offerIds);
 
-                // 3. Validate Target (ineligible)
-                offerTargetValidator.validateOfferTarget(offerId, baId, false);
+            // 3. Validate logic for each offer
+            for (OfferState offer : unenrolledOffers) {
+                if (offerIds.contains(offer.getOfferId())) {
+                    offerItemValidator.validateStatus(offer, "UNENROLLED");
+                    offerTargetValidator.validateOfferTarget(offer, baId, false);
+                }
             }
             
             LoggerUtil.info("Unenrollment validation successful for Offers " + offerIds + ", BA " + baId);
@@ -78,13 +82,11 @@ public class ValidationUtils {
 
     public void validateNotEnrolled(Integer baId, List<Integer> offerIds) {
         try {
-            // 1. Fetch all ENROLLED offers to ensure the offer is NOT among them
+            // 1. Fetch all ENROLLED offers to ensure the offers are NOT among them
             List<OfferState> enrolledOffers = database2Connector.queryOffersByStatus(baId, "ENROLLED");
 
-            for (Integer offerId : offerIds) {
-                // 2. Validate absence
-                offerItemValidator.validateNotPresent(enrolledOffers, offerId);
-            }
+            // 2. Validate absence in bulk
+            validateNotPresent(enrolledOffers, offerIds);
             
             LoggerUtil.info("Negative validation successful: Offers " + offerIds + " are NOT enrolled for BA " + baId);
         } catch (Exception e) {
@@ -92,4 +94,38 @@ public class ValidationUtils {
             throw new AssertionError("Negative validation failed", e);
         }
     }
+
+
+
+
+
+    public void validatePresent(List<OfferState> actualOffers, List<Integer> expectedOfferIds) {
+        List<Integer> actualIds = actualOffers.stream()
+                .map(OfferState::getOfferId)
+                .collect(Collectors.toList());
+        
+        // Check if all expected IDs are in actual IDs
+        List<Integer> missing = expectedOfferIds.stream()
+                .filter(id -> !actualIds.contains(id))
+                .collect(Collectors.toList());
+
+        validateCondition(missing.isEmpty(), "Offers not found in the provided list: " + missing);
+        LoggerUtil.info("Offers " + expectedOfferIds + " found in list.");
+    }
+
+    public void validateNotPresent(List<OfferState> actualOffers, List<Integer> unexpectedOfferIds) {
+        List<Integer> actualIds = actualOffers.stream()
+                .map(OfferState::getOfferId)
+                .collect(Collectors.toList());
+
+        // Check if ANY unexpected IDs are in actual IDs
+        List<Integer> found = unexpectedOfferIds.stream()
+                .filter(actualIds::contains)
+                .collect(Collectors.toList());
+
+        validateCondition(found.isEmpty(), "Offers SHOULD NOT be present but where found: " + found);
+        LoggerUtil.info("Offers " + unexpectedOfferIds + " verified as NOT present in list.");
+    }
+
+
 }

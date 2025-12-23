@@ -16,8 +16,9 @@ public class OfferValueValidator extends CommonValidator {
     @Autowired
     private IDatabase2Connector database2Connector;
 
-    public void validateOfferValues(Integer offerId, Map<String, String> expectedValues) {
+    public void validateOfferValues(com.example.demo.model.offer.OfferState offer, Map<String, String> expectedValues) {
         try {
+            Integer offerId = offer.getOfferId();
             List<OfferValue> actualValues = database2Connector.queryOfferValues(offerId);
             Map<String, String> actualMap = actualValues.stream()
                     .collect(Collectors.toMap(OfferValue::getKey, OfferValue::getValue));
