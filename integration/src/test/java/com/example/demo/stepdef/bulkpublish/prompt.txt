@@ -1,0 +1,50 @@
+I need a BDD test framework for bulk event publishing with these requirements:
+
+FRAMEWORK:
+- Spring Boot with Cucumber and JUnit 5
+- Single feature file with one scenario that accepts total event count (e.g., 10000)
+- Step definitions in Java
+
+DATA REQUIREMENTS:
+- 6 test scenarios with different event types (new enrollment, add segment, replace segments, remove segment, remove all, duplicates)
+- Query database once per scenario to get 25 valid accounts and cache in memory
+- Distribute events across scenarios using percentages from config
+- Cycle through cached accounts to generate required event count
+- SQL queries stored as constants in a separate class
+
+EVENT STRUCTURE:
+```json
+{
+  "header": {"eventName": "...", "trigger": ["Batch", "API"]},
+  "payload": {
+    "targetid": 1,
+    "customerid": 12,
+    "targetname": "...",
+    "present": [{"segment": 12, "segmentname": "..."}],
+    "classifications": {
+      "enrolled": [{"segment": 13, "segmentname": "..."}],
+      "unenrolled": [{"segment": 14, "segmentname": "..."}]
+    }
+  }
+}
+```
+
+PUBLISHING:
+- Parallel event publishing using ExecutorService
+- Configurable thread count and batch size
+- Publish to Kafka topic in batches
+
+CONFIGURATION:
+- All config in application-local.yml (distribution percentages, thread count, batch size, account count per scenario, offer IDs, topic name)
+- Spring @ConfigurationProperties class to load config
+
+DELIVERABLES:
+1. Feature file (single scenario)
+2. SQL query constants class (5 queries with {count} placeholder)
+3. Configuration properties class
+4. Step definitions with parallel publishing
+5. application-local.yml
+6. Cucumber JUnit 5 test runner
+7. Maven dependencies (pom.xml snippet)
+
+Focus on parallel publishing implementation, thread safety, and Spring Boot integration.
